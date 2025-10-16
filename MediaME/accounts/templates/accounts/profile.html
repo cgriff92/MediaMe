@@ -1,0 +1,136 @@
+{% extends 'main.html'%}
+
+{% load static %}
+
+    {% block content %}
+    <main>
+        <div class="profile-content">
+            <div class="preferences">
+                <h2>My Preferences</h2>
+                <p><strong>Genres:</strong></p> 
+                <p>
+                    {% for genre in profile.genres.all %}
+                        <span class="box">{{ genre.name }}</span>
+                    {% empty %}
+                        No genres selected.
+                    {% endfor %}
+                </p>
+                <p><strong>Types of Media:</strong></p> 
+                <p>
+                    {% for media_type in profile.media_types.all %}
+                        <span class="box">{{ media_type.name }}</span>
+                    {% empty %}
+                        No media type selected.
+                    {% endfor %}
+                </p>
+            </div>
+
+            <div class="profile-header">
+                {% if profile.image %}
+                    <img src="{{ profile.image.url }}" class="profile-pic" alt="Profile Picture">
+                {% else %}
+                    <img src="{{ MEDIA_URL }}images/avatar.png" class="profile-pic" alt="Default Avatar">
+                {% endif %}
+                <p class="bio">{{ user.profile.bio }}</p>
+                
+                {% if request.user != profile.user %}
+                    <form method="post" action="{% url 'toggle-friend' profile.user.id %}">
+                        {% csrf_token %}
+                        <button type="submit">
+                            {% if profile.user in request.user.profile.friends.all %}
+                                Unfriend
+                            {% else %}
+                                Add Friend
+                            {% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            <div class="interaction-score">
+                <p><strong>Interaction Score</strong></p>
+                <p>{{ user.profile.interaction_score }}</p>
+            </div>
+        </div>
+
+        
+
+        <div class="media">
+            <div class="my-media">
+                <h2>My Media</h2>
+                <div class="media-scroll">
+                    <div class="media-grid">
+                        {% for media in participated_medias %}
+                            <div class="media-box">
+                                <a href="{% url 'title-page' media.id %}" class="media-title">{{ media.title }}</a>
+                                <div class="media-type">{{ media.media_type.name }}</div>
+                                <div class="genre-tags">
+                                    {% for genre in media.genres.all %}
+                                        <span class="genre-tag">{{ genre.name }}</span>
+                                    {% empty %}
+                                        <span class="genre-tag">No genres</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p>No media participation yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        
+            <div class="my-favorites">
+                <h2>My Favorites</h2>
+                <div class="media-scroll">
+                    <div class="media-grid">
+                        {% for favorite in favorites %}
+                            <div class="media-box">
+                                <div class="media-box-header">
+                                    <a href="{% url 'title-page' favorite.id %}" class="media-title">{{ favorite.title }}</a>
+                                    <form method="POST" action="{% url 'toggle-favorite' favorite.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="favorite-btn">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                <div class="media-type">{{ favorite.media_type.name }}</div>
+                                <div class="genre-tags">
+                                    {% for genre in favorite.genres.all %}
+                                        <span class="genre-tag">{{ genre.name }}</span>
+                                    {% empty %}
+                                        <span class="genre-tag">No genres</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p>No favorites added yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="friends">
+            <h2>Friends</h2>
+            <p>
+                {% for friend in friends %}
+                    <a href="{% url 'user-profile' friend.id %}">
+                        {% if friend.profile.image %}
+                            <img src="{{ friend.profile.image.url }}" alt="{{ friend.username }}'s profile picture" class="friend-profile-pic">
+                        {% else %}
+                            <img src="{% static 'images/avatar.png' %}" alt="Default avatar" class="friend-profile-pic">
+                        {% endif %}
+                        {{ friend.username }}
+                    </a>{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    No friends added yet.
+                {% endfor %}
+            </p>
+        </div>
+    </main>
+    {% endblock content %}
+
+    <footer>
+        <p>&copy; 2025 MediaME. All rights reserved.</p>
+    </footer> 

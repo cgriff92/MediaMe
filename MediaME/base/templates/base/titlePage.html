@@ -1,0 +1,68 @@
+{% extends 'main.html'%}
+{% load static %}
+{%block content%}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<div class="title-container">
+    
+    <div class="side-container">
+        <ul>
+            {% for room in media.rooms.all %}
+                <li>
+                    <a href="{% url 'room-tab' pk=media.id tab=room.tab %}">
+                        {{ room.tab|capfirst }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <div class="main-container">
+        {% if media.poster %}
+        <img src="{{media.poster.url}}" alt="{{media.title}}" class="center">
+        {% endif %}
+        <h2>{{media.title}}</h2>
+
+        {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'toggle-favorite' media.id %}?next={{ request.path }}">
+                {% csrf_token %}
+                <button type="submit" class="favorite-button">
+                    {% if user in media.favorited.all %}
+                        <i class="fas fa-heart"></i> Unfavorite
+                    {% else %}
+                        <i class="far fa-heart"></i> Favorite
+                    {% endif %}
+                </button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Log in</a> to favorite this media.</p>
+        {% endif %}
+
+        <br>
+        <p> {{media.description}}
+        </p>
+    </div>
+</div>
+
+<div class="active-participants">
+    <div class="active-participants-heading">
+        <h3>Most Active Participants</h3>
+    </div>
+    <div class="active-participants-box">
+        <ul class="participant-list">
+            {% for user in active_participants %}
+                <li class="participant-item">
+                    <a href="{% url 'user-profile' pk=user.id %}" class="participant-link">
+                        <img src="{% if user.profile.image %}{{ user.profile.image.url }}{% else %}{% static 'images/avatar.png' %}{% endif %}"
+                             alt="{{ user.username }}'s Profile Picture"
+                             class="participant-avatar">
+                        <span class="participant-name">{{ user.username }}</span>
+                    </a>
+                </li>
+            {% empty %}
+                <li>No active participants yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{%endblock%}

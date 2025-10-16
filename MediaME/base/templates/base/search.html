@@ -1,0 +1,127 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<main>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+<!-- <div class="search-box">
+    <form class="search-form" method="get" action="{% url 'search-page' %}">
+        {{ form.as_p }}
+        <button type="submit">Search</button>
+    </form>
+</div>
+    <h2>Results</h2>
+    <div class="resultdisplay">
+        <ul>
+            <div class="result-element">
+                {% for media in results %}
+                    
+                    
+                    <li>
+                        {% if media.poster %}
+                        <a href="{% url 'title-page' media.id %}"><img src="{{media.poster.url}}" alt="poster" class="result-poster"></a>
+                        {% endif %}
+                        {{ media.title }} - {{ media.creator }} - {{ media.media_type }} - {{ media.genres }}
+                    </li>
+                {% empty %}
+                    <li>No results found</li>
+                {% endfor %}
+            </div>
+            
+        </ul>
+    </div> -->
+
+<div class="search-header">
+    <div class="search-header-left">
+        <h2>Filter search results:</h2>
+    </div>
+    <div class="search-header-right">
+        <form class="search-form" method="get" action="{% url 'search-page' %}">
+            <input type="text" name="q" placeholder="Search Title, Genre, Media" value="{{ request.GET.q }}" class="search-box-input">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+</div>
+
+
+<form method="get" action="{% url 'search-page' %}">
+    <input type="hidden" name="q" value="{{ request.GET.q }}">
+    <div class="filter-section">
+        <div class="filters">
+            <div class="filter-column">
+                <h4>Sort By:</h4>
+                <label class="filter-button">
+                    <input type="radio" name="sort" value="title" {% if request.GET.sort == 'title' %}checked{% endif %}>
+                    <span>Title</span>
+                </label>
+                <label class="filter-button">
+                    <input type="radio" name="sort" value="popularity" {% if request.GET.sort == 'popularity' %}checked{% endif %}>
+                    <span>Popularity</span>
+                </label>
+            </div>
+
+            <div class="filter-column">
+                <h4>Required Genres:</h4>
+                {% for genre in form.genre.field.queryset %}
+                    <label class="filter-button">
+                        <input type="checkbox" name="genre" value="{{ genre.id }}"
+                               {% if genre.id|stringformat:'s' in selected_genres %}checked{% endif %}>
+                        <span>{{ genre.name }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <div class="filter-column">
+                <h4>Media Type:</h4>
+                {% for media_type in form.media_type.field.queryset %}
+                    <label class="filter-button">
+                        <input type="radio" name="media_type" value="{{ media_type.id }}"
+                               {% if request.GET.media_type == media_type.id|stringformat:'s' %}checked{% endif %}>
+                        <span>{{ media_type.name }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Results header -->
+<div class="results-header">
+    {% if request.GET.q %}
+        {% if results.count %}
+            <h3>1-{{ results.count }} of {{ results.count }} Matching: “{{ request.GET.q }}”</h3>
+        {% else %}
+            <h3>0 Matching: “{{ request.GET.q }}”</h3>
+        {% endif %}
+    {% else %}
+        <h3>Results</h3>
+    {% endif %}
+</div>
+
+<!-- Results list -->
+<div class="results">
+    <ul>
+        {% for media in results %}
+            <li>
+                {% if media.poster %}
+                    <a href="{% url 'title-page' media.id %}"><img src="{{media.poster.url}}" alt="poster" class="result-poster"></a>
+                {% endif %}
+                <a href="{% url 'title-page' media.id %}">{{ media.title }}</a> — {{ media.media_type.name }}
+                — {% for genre in media.genres.all %}{{ genre.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </li>
+        {% empty %}
+            <li>No results found.</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<script>
+    document.querySelectorAll('.search-form input, .filter-button input').forEach(input => {
+        input.addEventListener('change', () => {
+            input.closest('form').submit();
+        });
+    });
+</script>
+</main>
+{% endblock %}
